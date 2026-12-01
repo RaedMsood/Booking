@@ -6,6 +6,7 @@ import '../../../../../core/state/check_state_in_get_api_data_widget.dart';
 import '../../../../../core/state/state.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/loading_widget.dart';
+import '../../../../../core/widgets/mazaji_robot/floating_split_bottom_bar.dart';
 import '../../../../../core/widgets/shimmer_widget.dart';
 import '../../../../offers/presentation/page/best_offers_in_home_page.dart';
 import '../../../property_details/data/models/features_model.dart';
@@ -131,6 +132,13 @@ class _HomePageState extends ConsumerState<HomePage> {
             if (state.stateData == States.loadingMore)
               const SliverToBoxAdapter(
                   child: CircularProgressIndicatorWidget()),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: FloatingSplitBottomBar.resolveContentBottomClearance(
+                  context,
+                ),
+              ),
+            ),
           ],
         ),
       ),

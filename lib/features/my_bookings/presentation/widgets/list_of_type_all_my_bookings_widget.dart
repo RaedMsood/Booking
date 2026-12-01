@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/helpers/navigateTo.dart';
 import '../../../../core/state/check_state_in_get_api_data_widget.dart';
+import '../../../../core/widgets/mazaji_robot/floating_split_bottom_bar.dart';
 import '../pages/my_booking_details_page.dart';
 import '../riverpod/my_bookings_riverpod.dart';
 import 'my_booking_card_widget.dart';
@@ -115,7 +116,12 @@ class _ListOfTypeAllMyBookingsWidgetState
             : ListView.builder(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(bottom: 14.h),
+                padding: EdgeInsets.only(
+                  bottom:
+                      FloatingSplitBottomBar.resolveContentBottomClearance(
+                    context,
+                  ),
+                ),
                 itemCount: bookings.length,
                 itemBuilder: (context, index) {
                   final booking = bookings[index];

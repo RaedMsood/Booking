@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
+import '../../../../core/widgets/mazaji_robot/floating_split_bottom_bar.dart';
 import '../../../../generated/l10n.dart';
 import '../../../notifications/presentation/widget/notifications_button_widget.dart';
 import '../widget/profile_header_card_widget.dart';
@@ -55,6 +56,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom:
+                  FloatingSplitBottomBar.resolveContentBottomClearance(context),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12.h,
@@ -132,6 +137,56 @@ class _ProfilePageState extends State<ProfilePage> {
                         },
                       ),
                       TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),
+                      TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
+                        icon: AppIcons.messageQuestion,
+                        title: S.of(context).privacyPolicyTitle,
+                        context: context,
+                        onTap: () {
+                          navigateTo(context, const PolicyPage());
+                        },
+                      ),    TileWidget(
                         icon: AppIcons.messageQuestion,
                         title: S.of(context).privacyPolicyTitle,
                         context: context,

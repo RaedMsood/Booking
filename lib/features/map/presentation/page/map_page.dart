@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
+import '../../../../core/widgets/mazaji_robot/floating_split_bottom_bar.dart';
 import '../../../../generated/l10n.dart';
 import '../../../notifications/presentation/widget/notifications_button_widget.dart';
 import '../../../profile/presentation/widget/property _fav_card.dart';
@@ -127,6 +128,11 @@ class _MapPageState extends ConsumerState<MapPage>
                             }
                           },
                           markers: markers,
+                          padding: EdgeInsets.only(
+                            bottom: FloatingSplitBottomBar.resolveDockHeight(
+                              context,
+                            ),
+                          ),
                           myLocationButtonEnabled: false,
                           zoomControlsEnabled: false,
                         )
@@ -149,6 +155,11 @@ class _MapPageState extends ConsumerState<MapPage>
                               }
                             },
                             markers: markers,
+                            padding: EdgeInsets.only(
+                              bottom: FloatingSplitBottomBar.resolveDockHeight(
+                                context,
+                              ),
+                            ),
                             myLocationButtonEnabled: false,
                             zoomControlsEnabled: false,
                           ),
@@ -167,7 +178,8 @@ class _MapPageState extends ConsumerState<MapPage>
                     padding: EdgeInsets.only(
                       left: 16.w,
                       right: 16.w,
-                      bottom: kBottomNavigationBarHeight.h,
+                      bottom: FloatingSplitBottomBar
+                          .resolveContentBottomClearance(context),
                     ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 180),
