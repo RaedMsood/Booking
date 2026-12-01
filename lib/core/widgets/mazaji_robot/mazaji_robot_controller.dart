@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'mazaji_banner_manager.dart';
 
-/// Emotional and interactive states of the Mazaji AI robot mascot.
+/// الحالات التفاعلية والتعبيرية لروبوت مزاجي الذكي.
 enum MazajiRobotMood {
   greeting,
   tracking,
@@ -13,8 +13,8 @@ enum MazajiRobotMood {
   sleepy,
 }
 
-/// Manages scroll-tracking eye targets, tilt, idle emotions, wave triggers,
-/// and delegates scheduled signboard messages to [MazajiBannerManager].
+/// يدير اتجاه نظر العينين وميل الرأس أثناء التمرير وتعابير السكون وحركة التلويح،
+/// ويسند جدولة رسائل اللافتة إلى [MazajiBannerManager].
 class MazajiRobotController extends ChangeNotifier {
   MazajiRobotController({
     DateTime Function()? nowProvider,
@@ -35,14 +35,14 @@ class MazajiRobotController extends ChangeNotifier {
   MazajiRobotMood _mood = MazajiRobotMood.greeting;
   Offset _targetLookOffset = Offset.zero;
   double _targetTilt = 0.0;
-  int _waveNonce = 1; // Starts at 1 so the robot greets on initial mount.
+  int _waveNonce = 1; // يبدأ من 1 ليلوّح الروبوت بتحية البداية عند الفتح.
   bool _isDisposed = false;
   bool _isHomeTabActive = true;
   bool _isRouteCurrent = true;
   bool _isAppForeground = true;
 
-  /// Smoothly updated by [MazajiRobotButton] so the external signboard overlay
-  /// stays locked in phase with the robot's vertical float and pole rise.
+  /// يحدّثهما [MazajiRobotButton] بسلاسة لتبقى اللافتة الخارجية
+  /// متزامنة تماماً مع طفو الروبوت وصعود العصا.
   final ValueNotifier<double> floatSineNotifier = ValueNotifier<double>(0.0);
   final ValueNotifier<double> signProgressNotifier = ValueNotifier<double>(0.0);
 
@@ -64,26 +64,26 @@ class MazajiRobotController extends ChangeNotifier {
   bool get isLifecycleActive =>
       _isHomeTabActive && _isRouteCurrent && _isAppForeground;
 
-  /// Whether the ambient background pulse / hover loop should tick right now.
-  /// Pauses automatically during active vertical scroll or when off-screen.
+  /// يحدّد ما إذا كان نبض الطفو الخلفي يجب أن يعمل الآن؛
+  /// يتوقف تلقائياً أثناء التمرير العمودي أو عند مغادرة الشاشة.
   bool get shouldRunAmbientFloat =>
       isLifecycleActive && _mood != MazajiRobotMood.tracking;
 
-  /// Updates whether the user is currently on the Home tab (index 0).
+  /// يحدّث حالة وجود المستخدم حالياً في تبويب الرئيسية (الفهرس 0).
   void setHomeTabActive(bool isHome) {
     if (_isDisposed || _isHomeTabActive == isHome) return;
     _isHomeTabActive = isHome;
     _syncLifecycleState();
   }
 
-  /// Updates whether the parent route hosting the dock is currently visible on top.
+  /// يحدّث ما إذا كانت الشاشة المستضيفة للشريط هي الظاهرة حالياً في الأعلى.
   void setRouteCurrent(bool isCurrent) {
     if (_isDisposed || _isRouteCurrent == isCurrent) return;
     _isRouteCurrent = isCurrent;
     _syncLifecycleState();
   }
 
-  /// Updates whether the application is in the foreground.
+  /// يحدّث ما إذا كان التطبيق نشطاً في الواجهة الأمامية.
   void setAppForeground(bool isForeground) {
     if (_isDisposed || _isAppForeground == isForeground) return;
     _isAppForeground = isForeground;
@@ -103,8 +103,8 @@ class MazajiRobotController extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Processes vertical scroll notifications and updates the robot's gaze,
-  /// tilt, and banner scroll-quiet timer without affecting horizontal carousels.
+  /// يعالج إشعارات التمرير العمودي لتحديث نظر الروبوت وميل رأسه
+  /// ومؤقت هدوء اللافتة دون التأثير على القوائم الأفقية.
   bool handleScrollNotification(ScrollNotification notification) {
     if (_isDisposed) return false;
     if (notification.metrics.axis != Axis.vertical) return false;
@@ -209,7 +209,7 @@ class MazajiRobotController extends ChangeNotifier {
 
     _waveDelayTimer?.cancel();
     if (wasSignboardShowing) {
-      // Allow the signboard & pole to retract smoothly before freeing the arm.
+      // منح اللافتة والعصا وقتاً للانسحاب بنعومة قبل تحرير اليد اليمنى.
       _waveDelayTimer = Timer(const Duration(milliseconds: 320), () {
         if (_isDisposed) return;
         _executeWave(nextMood);
@@ -227,26 +227,25 @@ class MazajiRobotController extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Called by [MazajiRobotButton] when a wave animation completes.
+  /// يستدعيها [MazajiRobotButton] عند انتهاء حركة التلويح.
   void notifyWaveCompleted() {
     if (_isDisposed) return;
     _bannerManager.onWaveCompleted();
   }
 
-  /// Permanently dismisses automatic signboard messages for this session when
-  /// the user taps the (x) close icon.
+  /// يوقف رسائل اللافتة التلقائية لبقية الجلسة عند ضغط زر الإغلاق (×).
   void dismissSignboard() {
     if (_isDisposed) return;
     _bannerManager.dismissPermanently();
   }
 
-  /// Hides the signboard immediately when tapped to open the AI chat.
+  /// يخفي اللافتة فوراً عند الضغط عليها لفتح محادثة الذكاء الاصطناعي.
   void hideSignboardOnTap() {
     if (_isDisposed) return;
     _bannerManager.hideOnBannerTap();
   }
 
-  /// Triggers an immediate cheerful greeting wave and hides any active signboard.
+  /// يطلق تلويحة تحية فورية ويخفي أي لافتة ظاهرة لتحرير اليد.
   void triggerGreeting() {
     if (_isDisposed) return;
     _cancelIdleTimers();

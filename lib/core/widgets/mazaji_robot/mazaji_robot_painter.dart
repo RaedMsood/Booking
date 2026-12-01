@@ -3,32 +3,28 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'mazaji_robot_controller.dart';
 
-/// Paints a studio-lit, 3D-shaded Mazaji AI robot mascot featuring sculpted
-/// organic arms, a plush layered neck scarf, glowing headphones, a recessed
-/// Mazaji chest medallion, and dynamic scroll-tracking facial expressions.
+/// يرسم تميمة روبوت مزاجي بتظليل ثلاثي الأبعاد مع أذرع متصلة ووشاح عنق،
+/// وسماعات متوهجة، وشعار مزاجي على الصدر، وتعابير وجه تتبع التمرير.
 class MazajiRobotPainter extends CustomPainter {
   final MazajiRobotMood mood;
   final Offset eyeOffset;
   final double headTilt;
-  final double floatValue; // -1.0 to 1.0
-  final double waveRaise; // 0.0 (resting down) to 1.0 (lifted waving)
-  final double waveAngle; // oscillation radians while waving
-  final double signProgress; // 0.0 (hidden) to 1.0 (holding signboard pole)
-  final double blinkFactor; // 0.0 (open) to 1.0 (closed)
-  final double glowPulse; // 0.0 to 1.0
+  final double floatValue; // من -1.0 إلى 1.0
+  final double waveRaise; // من 0.0 (منخفضة) إلى 1.0 (مرفوعة للتلويح)
+  final double waveAngle; // زاوية اهتزاز اليد أثناء التلويح بالراديان
+  final double signProgress; // من 0.0 (مخفية) إلى 1.0 (ممسكة بعصا اللافتة)
+  final double blinkFactor; // من 0.0 (مفتوحة) إلى 1.0 (مغمضة)
+  final double glowPulse; // من 0.0 إلى 1.0
   final bool drawGroundShadow;
 
-  /// Normalized X center of the robot's fist when holding the signboard pole
-  /// (`0.5 + (0.148 + 0.180 * sin(1.50)) * 1.13`).
+  /// الإحداثي X النسبي لمركز قبضة الروبوت عند الإمساك بعصا اللافتة.
   static const double handXNorm = 0.8701;
 
-  /// Normalized Y center (from top) of the robot's fist when holding the
-  /// signboard pole (`0.49 + (0.158 - 0.180 * cos(1.50)) * 1.13`).
+  /// الإحداثي Y النسبي (من الأعلى) لمركز قبضة الروبوت عند الإمساك بعصا اللافتة.
   static const double handYNorm = 0.6542;
 
-  /// Computes the vertical hover offset in logical pixels for an orb of
-  /// [diameter] given [floatValue] in `[-1.0, 1.0]`. Slightly downward-biased
-  /// so the headphones clear the top rim while keeping ~5.5px visible float.
+  /// يحسب الإزاحة العمودية للطفو بالبكسل المنطقي لقطر [diameter]
+  /// مع إزاحة بسيطة للأسفل تمنع انقصاص السماعة وتحقق طفواً واضحاً (~5.5px).
   static double computeFloatDy(
     double diameter,
     double floatValue, {
@@ -71,8 +67,7 @@ class MazajiRobotPainter extends CustomPainter {
         mood == MazajiRobotMood.sleepy ? floatValue * 0.55 : floatValue;
     final floatDy = effectiveFloat * s * 0.028;
 
-    // 1. Soft studio ambient shadow under hovering body (radial gradient avoids
-    //    expensive per-frame GPU MaskFilter.blur passes).
+    // 1. ظل محيطي ناعم أسفل الجسم (تدرّج دائري بدلاً من MaskFilter.blur للأداء).
     if (drawGroundShadow) {
       final shadowScale = 1.0 - (effectiveFloat * 0.12);
       final shadowCenter = Offset(cx, cy + s * 0.415);
@@ -97,24 +92,22 @@ class MazajiRobotPainter extends CustomPainter {
     canvas.save();
     canvas.translate(cx, cy + floatDy);
 
-    // 2. Plush flowing scarf tail behind left shoulder
+    // 2. ذيل الوشاح خلف الكتف الأيسر
     _drawScarfTail(canvas, s, effectiveFloat);
 
-    // 3. Organic 3D torso + recessed Mazaji medallion (drawn before arms & scarf
-    //    so arms attach cleanly to shoulders and scarf casts shadow onto chest)
+    // 3. الجذع ثلاثي الأبعاد وشعار مزاجي على الصدر (يُرسم قبل الذراعين والوشاح)
     _drawTorso(canvas, s);
 
-    // 4. Sculpted curved left arm + 3D cuff + contoured gloved hand
+    // 4. الذراع اليسرى المنحنية مع الكم الأبيض والقفاز
     _drawLeftArm(canvas, s, effectiveFloat);
 
-    // 5. Articulated right arm: lowers smoothly to cradle a glowing AI spark
-    //    at rest, and lifts clear of the headphones when waving hello.
+    // 5. الذراع اليمنى المفصلية: تستقر لأسفل، تمسك بعصا اللافتة، أو ترتفع للتلويح
     _drawWavingRightArm(canvas, s, effectiveFloat);
 
-    // 6. Plush draped 3D scarf with cast shadow & folded white wrap
+    // 6. الوشاح المنسدل حول الرقبة مع ظله على الصدر
     _drawNeckScarf(canvas, s);
 
-    // 7. Helmet + sculpted headphones + glossy visor + live eyes
+    // 7. الخوذة + السماعات المضيئة + الشاشة الزجاجية + العيون التفاعلية
     canvas.save();
     canvas.translate(0, -s * 0.06);
     canvas.rotate(headTilt);
@@ -130,7 +123,7 @@ class MazajiRobotPainter extends CustomPainter {
   void _drawScarfTail(Canvas canvas, double s, double floatVal) {
     final flutter = floatVal * s * 0.016;
 
-    // Lower secondary fold behind main tail for realistic layered fabric depth
+    // الطية السفلية الخلفية لذيل الوشاح لإعطاء عمق للنسيج
     final backFold = Path()
       ..moveTo(-s * 0.13, s * 0.125)
       ..cubicTo(
@@ -161,7 +154,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Primary plush flowing ribbon tail with rounded tip
+    // الشريط الأمامي الرئيسي لذيل الوشاح بطرف دائري ناعم
     final frontTail = Path()
       ..moveTo(-s * 0.145, s * 0.095)
       ..cubicTo(
@@ -199,7 +192,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Subtle fabric highlight ridge along upper edge of scarf tail
+    // لمعة خفيفة على الحافة العلوية لذيل الوشاح
     final ridgePath = Path()
       ..moveTo(-s * 0.16, s * 0.104)
       ..cubicTo(
@@ -234,7 +227,7 @@ class MazajiRobotPainter extends CustomPainter {
       bottomRight: Radius.circular(s * 0.165),
     );
 
-    // 3D studio-shaded glossy torso shell
+    // هيكل الجذع اللامع بتظليل ثلاثي الأبعاد
     canvas.drawRRect(
       torsoRRect,
       Paint()
@@ -250,7 +243,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Sculpted blue chest armor wrapped across torso
+    // الدرع الأزرق الملتف على الصدر
     canvas.save();
     canvas.clipRRect(torsoRRect);
     final chestPlate = Path()
@@ -277,7 +270,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Soft cast shadow from the draped neck scarf onto the chest armor
+    // ظل ناعم من الوشاح على درع الصدر
     final scarfShadow = Path()
       ..moveTo(-s * 0.19, s * 0.135)
       ..quadraticBezierTo(0, s * 0.205, s * 0.19, s * 0.135)
@@ -298,11 +291,11 @@ class MazajiRobotPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // Recessed glowing 3D Mazaji chest medallion
+    // ميدالية شعار مزاجي المضيئة في الصدر
     final badgeCenter = Offset(0, s * 0.258);
     final badgeRadius = s * 0.063;
 
-    // Outer ambient cyan aura
+    // هالة سماوية خارجية
     canvas.drawCircle(
       badgeCenter,
       badgeRadius + s * 0.022,
@@ -317,7 +310,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Metallic/blue recessed outer bezel
+    // الإطار المعدني الخارجي للميدالية
     canvas.drawCircle(
       badgeCenter,
       badgeRadius,
@@ -329,7 +322,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Luminous inner medallion core
+    // القلب الداخلي المضيء للميدالية
     canvas.drawCircle(
       badgeCenter,
       badgeRadius * 0.84,
@@ -342,7 +335,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Crisp specular rim
+    // حافة عاكسة حادة
     canvas.drawCircle(
       badgeCenter,
       badgeRadius * 0.86,
@@ -352,7 +345,7 @@ class MazajiRobotPainter extends CustomPainter {
         ..color = _cyanGlow.withValues(alpha: 0.7),
     );
 
-    // Mazaji iconic M-bridge emblem with drop shadow
+    // شعار حرف M الخاص بمزاجي مع ظل خفيف
     final mW = s * 0.062;
     final mL = badgeCenter.dx - mW * 0.5;
     final mR = badgeCenter.dx + mW * 0.5;
@@ -400,7 +393,7 @@ class MazajiRobotPainter extends CustomPainter {
     canvas.rotate(floatVal * 0.035);
     canvas.translate(s * 0.145, -s * 0.155);
 
-    // Organic curved sleeve hugging the left side of the torso naturally
+    // كم منحني طبيعي يلتف بجانب الجذع الأيسر
     final sleevePath = Path()
       ..moveTo(-s * 0.14, s * 0.145)
       ..cubicTo(
@@ -422,7 +415,7 @@ class MazajiRobotPainter extends CustomPainter {
       )
       ..close();
 
-    // Soft shadow behind sleeve on torso edge
+    // ظل ناعم خلف الكم على حافة الجذع
     canvas.drawPath(
       sleevePath.shift(Offset(s * 0.012, s * 0.01)),
       Paint()..color = _navyShadow.withValues(alpha: 0.16),
@@ -439,7 +432,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Specular highlight along outer arm curve
+    // لمعة إضاءة على الحافة الخارجية للذراع
     final armShine = Path()
       ..moveTo(-s * 0.155, s * 0.16)
       ..cubicTo(
@@ -459,7 +452,7 @@ class MazajiRobotPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.35),
     );
 
-    // Sculpted 3D white curved wrist cuff
+    // كم معصم أبيض منحني ثلاثي الأبعاد
     canvas.save();
     canvas.translate(-s * 0.185, s * 0.282);
     canvas.rotate(-0.14);
@@ -478,7 +471,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Contoured 3D gloved hand with thumb & curled fingers
+    // يد قفازة ثلاثية الأبعاد مع الإبهام والأصابع المطوية
     final handCenter = Offset(0, s * 0.046);
     canvas.drawOval(
       Rect.fromCenter(center: handCenter, width: s * 0.092, height: s * 0.082),
@@ -490,7 +483,7 @@ class MazajiRobotPainter extends CustomPainter {
           [0.0, 0.62, 1.0],
         ),
     );
-    // Natural inner thumb
+    // الإبهام الداخلي الطبيعي
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(s * 0.038, handCenter.dy - s * 0.008),
@@ -513,8 +506,8 @@ class MazajiRobotPainter extends CustomPainter {
     final signT = signProgress.clamp(0.0, 1.0);
     final effectiveSign = signT * (1.0 - t);
 
-    // Sweeps between relaxed downward pose (+2.50 rad), gripping the
-    // signboard pole (+1.50 rad), and waving hello (+0.86 rad).
+    // تتحرك الذراع بين وضعية الراحة للأسفل (+2.50 rad) والإمساك
+    // بعصا اللافتة (+1.50 rad) والتلويح (+0.86 rad).
     final restAngle = 2.50 - (floatVal * 0.045);
     const holdPoleAngle = 1.50;
     const waveBaseAngle = 0.86;
@@ -525,7 +518,7 @@ class MazajiRobotPainter extends CustomPainter {
     canvas.translate(s * 0.148, s * 0.158);
     canvas.rotate(armAngle);
 
-    // Sculpted curved tapered arm (narrower at shoulder, gently flared at cuff)
+    // ذراع منحنية متدرجة السمك من الكتف حتى المعصم
     final armPath = Path()
       ..moveTo(-s * 0.034, s * 0.012)
       ..cubicTo(
@@ -558,7 +551,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Subtle specular sheen along outer edge of arm
+    // لمعة خفيفة على الحافة الخارجية للذراع
     final armHighlight = Path()
       ..moveTo(s * 0.026, -s * 0.01)
       ..quadraticBezierTo(s * 0.043, -s * 0.068, s * 0.036, -s * 0.122);
@@ -571,7 +564,7 @@ class MazajiRobotPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.42),
     );
 
-    // 3D Sculpted white wrist cuff
+    // كم معصم أبيض ثلاثي الأبعاد
     final cuffRect = RRect.fromRectAndRadius(
       Rect.fromCenter(
         center: Offset(0, -s * 0.138),
@@ -591,8 +584,8 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Hand: smoothly transitions between relaxed / pole-gripping hand and
-    // open 5-finger waving hand.
+    // اليد: تتحول بسلاسة بين وضعية القبضة الممسكة بالعصا
+    // والكف المفتوح بخمسة أصابع أثناء التلويح.
     final handCenter = Offset(0, -s * 0.180);
 
     canvas.drawOval(
@@ -607,11 +600,11 @@ class MazajiRobotPainter extends CustomPainter {
     if (t > 0.08) {
       final fingerReveal = t.clamp(0.0, 1.0);
       final fingers = [
-        [-0.042, -0.177, 0.023, 0.046, -0.68], // Thumb
-        [-0.031, -0.217, 0.020, 0.048, -0.26], // Index
-        [-0.008, -0.229, 0.021, 0.054, -0.04], // Middle
-        [0.017, -0.224, 0.020, 0.050, 0.18], // Ring
-        [0.038, -0.208, 0.018, 0.040, 0.42], // Pinky
+        [-0.042, -0.177, 0.023, 0.046, -0.68], // الإبهام
+        [-0.031, -0.217, 0.020, 0.048, -0.26], // السبابة
+        [-0.008, -0.229, 0.021, 0.054, -0.04], // الوسطى
+        [0.017, -0.224, 0.020, 0.050, 0.18], // البنصر
+        [0.038, -0.208, 0.018, 0.040, 0.42], // الخنصر
       ];
 
       for (final f in fingers) {
@@ -642,7 +635,7 @@ class MazajiRobotPainter extends CustomPainter {
       }
     }
 
-    // Main sculpted gloved fist / palm
+    // قبضة الكف الرئيسية المظللة
     canvas.drawOval(
       Rect.fromCenter(
         center: handCenter,
@@ -658,7 +651,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Natural thumb
+    // الإبهام الطبيعي
     if (t < 0.75) {
       final thumbAlpha = (1.0 - (t / 0.75)).clamp(0.0, 1.0);
       canvas.drawOval(
@@ -676,7 +669,7 @@ class MazajiRobotPainter extends CustomPainter {
   }
 
   void _drawNeckScarf(Canvas canvas, double s) {
-    // Plush curved collar draping in a gentle U-curve around the neck
+    // طوق الوشاح الملتف على شكل حرف U حول الرقبة
     final scarfPath = Path()
       ..moveTo(-s * 0.175, s * 0.095)
       ..quadraticBezierTo(0, s * 0.132, s * 0.175, s * 0.095)
@@ -699,7 +692,7 @@ class MazajiRobotPainter extends CustomPainter {
       )
       ..close();
 
-    // Multi-stop cylindrical fabric shading (bright top fold -> deep underside)
+    // تظليل قماشي متدرج من الطية العليا الفاتحة إلى الأسفل الداكن
     canvas.drawPath(
       scarfPath,
       Paint()
@@ -716,7 +709,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // White sculpted accent wrap curving naturally across the 3D scarf
+    // التفاف الشريط الأبيض بانسيابية فوق الوشاح ثلاثي الأبعاد
     canvas.save();
     canvas.clipPath(scarfPath);
     final whiteWrap = Path()
@@ -752,7 +745,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Subtle fabric fold line on left side of scarf for tactile plush feel
+    // خط ثنية خفيف على الجانب الأيسر من الوشاح لملمس واقعي
     final foldLine = Path()
       ..moveTo(-s * 0.14, s * 0.118)
       ..quadraticBezierTo(-s * 0.09, s * 0.145, -s * 0.035, s * 0.155);
@@ -766,7 +759,7 @@ class MazajiRobotPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // Soft top rim highlight along scarf edge
+    // لمعة ناعمة على الحافة العلوية للوشاح
     final topRim = Path()
       ..moveTo(-s * 0.155, s * 0.106)
       ..quadraticBezierTo(0, s * 0.142, s * 0.155, s * 0.106);
@@ -781,7 +774,7 @@ class MazajiRobotPainter extends CustomPainter {
   }
 
   void _drawChinContactShadow(Canvas canvas, double s) {
-    // Subtle ambient occlusion under the helmet chin
+    // ظل تماس خفيف أسفل ذقن الخوذة
     final center = Offset(0, s * 0.168);
     canvas.drawOval(
       Rect.fromCenter(
@@ -799,7 +792,7 @@ class MazajiRobotPainter extends CustomPainter {
   }
 
   void _drawHeadphones(Canvas canvas, double s) {
-    // Glowing arched headband over helmet
+    // قوس السماعة المضيء فوق الخوذة
     final bandRect = Rect.fromCenter(
       center: Offset(0, -s * 0.035),
       width: s * 0.61,
@@ -807,7 +800,7 @@ class MazajiRobotPainter extends CustomPainter {
     );
     final bandPath = Path()..addArc(bandRect, math.pi * 1.03, math.pi * 0.94);
 
-    // Outer cyan glow aura (layered translucent stroke)
+    // هالة توهّج سماوية خارجية
     canvas.drawPath(
       bandPath,
       Paint()
@@ -817,7 +810,7 @@ class MazajiRobotPainter extends CustomPainter {
         ..color = _brightBlue.withValues(alpha: 0.20 + glowPulse * 0.12),
     );
 
-    // Main sculpted headband
+    // القوس الرئيسي للسماعة
     canvas.drawPath(
       bandPath,
       Paint()
@@ -832,7 +825,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Specular ridge along top of headband
+    // لمعة ضوئية أعلى قوس السماعة
     final highlightArc =
         Path()..addArc(bandRect, math.pi * 1.18, math.pi * 0.64);
     canvas.drawPath(
@@ -844,11 +837,11 @@ class MazajiRobotPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.68),
     );
 
-    // Left & right multi-layered ear cups
+    // سماعتا الأذن اليسرى واليمنى متعددة الطبقات
     for (final dir in [-1.0, 1.0]) {
       final cupCenter = Offset(dir * s * 0.282, -s * 0.045);
 
-      // Soft inner cushion ring hugging helmet
+      // وسادة داخلية ناعمة تحتضن الخوذة
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(
@@ -861,7 +854,7 @@ class MazajiRobotPainter extends CustomPainter {
         Paint()..color = _deepBlue,
       );
 
-      // Outer sculpted ear cup housing
+      // الغلاف الخارجي للسماعة
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(
@@ -880,7 +873,7 @@ class MazajiRobotPainter extends CustomPainter {
           ),
       );
 
-      // Glowing cyan LED ear ring + core
+      // إضاءة LED سماوية متوهجة في منتصف السماعة
       final ledCenter = Offset(dir * s * 0.303, -s * 0.045);
       canvas.drawOval(
         Rect.fromCenter(
@@ -920,13 +913,13 @@ class MazajiRobotPainter extends CustomPainter {
       Radius.circular(s * 0.188),
     );
 
-    // Subtle ambient rim around helmet
+    // حافة ظل خفيفة حول الخوذة
     canvas.drawRRect(
       headRRect.inflate(s * 0.012),
       Paint()..color = _deepBlue.withValues(alpha: 0.10),
     );
 
-    // 3D studio-lit white helmet shell
+    // هيكل الخوذة الأبيض ثلاثي الأبعاد
     canvas.drawRRect(
       headRRect,
       Paint()
@@ -942,7 +935,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Subtle cool cyan bounce-light along helmet sides from ear cups
+    // انعكاس ضوئي ناعم أعلى الخوذة
     canvas.save();
     canvas.clipRRect(headRRect);
     final specCenter = Offset(-s * 0.09, -s * 0.22);
@@ -973,7 +966,7 @@ class MazajiRobotPainter extends CustomPainter {
       Radius.circular(s * 0.122),
     );
 
-    // Beveled metallic rim around dark visor
+    // إطار معدني بارز حول الشاشة الداكنة
     canvas.drawRRect(
       visorRRect.inflate(s * 0.007),
       Paint()
@@ -984,7 +977,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Deep glossy indigo visor glass
+    // زجاج الشاشة الداكن اللامع
     canvas.drawRRect(
       visorRRect,
       Paint()
@@ -996,7 +989,7 @@ class MazajiRobotPainter extends CustomPainter {
         ),
     );
 
-    // Curved glass reflection + dynamic glowing facial expression
+    // انعكاس الزجاج المنحني + تعابير الوجه المضيئة
     canvas.save();
     canvas.clipRRect(visorRRect);
     canvas.drawOval(

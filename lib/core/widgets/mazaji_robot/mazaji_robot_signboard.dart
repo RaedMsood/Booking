@@ -1,11 +1,12 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/app_colors.dart';
 import 'mazaji_robot_controller.dart';
 import 'mazaji_robot_painter.dart';
 
-/// Floating signboard card + continuous straight metallic pole held directly
-/// by the Mazaji AI robot's right hand without clipping at the orb rim.
+/// بطاقة لافتة عائمة وعصا معدنية مستقيمة متصلة يمسكها روبوت مزاجي
+/// بيده اليمنى مباشرة دون انقصاص عند حافة الدائرة.
 class MazajiRobotSignboardFollower extends StatefulWidget {
   final LayerLink robotLayerLink;
   final MazajiRobotController controller;
@@ -68,158 +69,171 @@ class _MazajiRobotSignboardFollowerState
       return const SizedBox.shrink();
     }
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final robotDiameter = widget.robotDiameter;
     final handX = robotDiameter * MazajiRobotPainter.handXNorm;
     final handCenterFromBottom =
         (1.0 - MazajiRobotPainter.handYNorm) * robotDiameter;
-    final poleWidth = 3.0.w;
-    final cardWidth = 196.w;
+    const poleWidth = 3.0;
+    final cardWidth =
+        math.min((196.w).clamp(150.0, 236.0), screenWidth * 0.72).toDouble();
+    final gapAboveOrb = robotDiameter * 0.22;
+    final cardHeadroom = math.max(76.0, robotDiameter * 1.25);
 
-    return CompositedTransformFollower(
-      link: widget.robotLayerLink,
-      showWhenUnlinked: false,
-      targetAnchor: Alignment.bottomLeft,
-      followerAnchor: Alignment.bottomLeft,
-      offset: Offset.zero,
-      child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: widget.controller,
-          builder: (context, _) {
-            final staticCard = _SignboardCard(
-              width: cardWidth,
-              message: widget.controller.currentSignboardMessage,
-              onTap: widget.onSignboardTap,
-              onDismiss: widget.controller.dismissSignboard,
-            );
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.9,
+      maxScaleFactor: 1.18,
+      child: CompositedTransformFollower(
+        link: widget.robotLayerLink,
+        showWhenUnlinked: false,
+        targetAnchor: Alignment.bottomLeft,
+        followerAnchor: Alignment.bottomLeft,
+        offset: Offset.zero,
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: widget.controller,
+            builder: (context, _) {
+              final staticCard = _SignboardCard(
+                width: cardWidth,
+                message: widget.controller.currentSignboardMessage,
+                onTap: widget.onSignboardTap,
+                onDismiss: widget.controller.dismissSignboard,
+              );
 
-            return AnimatedBuilder(
-              animation: Listenable.merge([
-                widget.controller.signProgressNotifier,
-                widget.controller.floatSineNotifier,
-              ]),
-              child: staticCard,
-              builder: (context, cardChild) {
-                final rawT = widget.controller.signProgressNotifier.value
-                    .clamp(0.0, 1.0);
-                if (rawT <= 0.05) {
-                  return const SizedBox.shrink();
-                }
+              return AnimatedBuilder(
+                animation: Listenable.merge([
+                  widget.controller.signProgressNotifier,
+                  widget.controller.floatSineNotifier,
+                ]),
+                child: staticCard,
+                builder: (context, cardChild) {
+                  final rawT = widget.controller.signProgressNotifier.value
+                      .clamp(0.0, 1.0);
+                  if (rawT <= 0.05) {
+                    return const SizedBox.shrink();
+                  }
 
-                final bobLift = -MazajiRobotPainter.computeFloatDy(
-                  robotDiameter,
-                  widget.controller.floatSineNotifier.value,
-                  isSleepy: widget.controller.mood == MazajiRobotMood.sleepy,
-                );
+                  final bobLift = -MazajiRobotPainter.computeFloatDy(
+                    robotDiameter,
+                    widget.controller.floatSineNotifier.value,
+                    isSleepy: widget.controller.mood == MazajiRobotMood.sleepy,
+                  );
 
-                final fistY = handCenterFromBottom + bobLift;
-                final poleBottom =
-                    (fistY - (robotDiameter * 0.048)).clamp(0.0, robotDiameter);
-                final targetCardBottom = robotDiameter + 14.h + bobLift;
-                final fullPoleHeight =
-                    (targetCardBottom - poleBottom + 3.h).clamp(0.0, 140.h);
+                  final fistY = handCenterFromBottom + bobLift;
+                  final poleBottom =
+                      (fistY - (robotDiameter * 0.048)).clamp(0.0, robotDiameter);
+                  final targetCardBottom =
+                      robotDiameter + gapAboveOrb + bobLift;
+                  final fullPoleHeight = (targetCardBottom - poleBottom + 3.0)
+                      .clamp(0.0, robotDiameter * 2.2);
 
-                // Delay pole emergence slightly until the arm swings near grip angle.
-                final poleGrowT = ((rawT - 0.14) / 0.86).clamp(0.0, 1.0);
-                final currentPoleHeight = fullPoleHeight * poleGrowT;
-                final currentCardBottom =
-                    poleBottom + currentPoleHeight - 3.h;
+                  // تأخير خروج العصا قليلاً حتى تقترب الذراع من زاوية الإمساك.
+                  final poleGrowT = ((rawT - 0.14) / 0.86).clamp(0.0, 1.0);
+                  final currentPoleHeight = fullPoleHeight * poleGrowT;
+                  final currentCardBottom =
+                      poleBottom + currentPoleHeight - 3.0;
 
-                final cardScale = poleGrowT;
-                final cardOpacity = (poleGrowT * 1.4).clamp(0.0, 1.0);
-                final gripOpacity = ((rawT - 0.22) / 0.35).clamp(0.0, 1.0);
+                  final cardScale = poleGrowT;
+                  final cardOpacity = (poleGrowT * 1.4).clamp(0.0, 1.0);
+                  final gripOpacity = ((rawT - 0.22) / 0.35).clamp(0.0, 1.0);
 
-                return SizedBox(
-                  width: cardWidth,
-                  height: currentCardBottom + 66.h,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      // Single unbroken vertical pole from robot's fist straight into
-                      // the signboard above the circular orb.
-                      if (currentPoleHeight > 1.0)
-                        Positioned(
-                          left: handX - poleWidth * 0.5,
-                          bottom: poleBottom,
-                          child: Opacity(
-                            opacity: cardOpacity,
-                            child: Container(
-                              width: poleWidth,
-                              height: currentPoleHeight,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(poleWidth),
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF1D74FF),
-                                    Color(0xFF8BE0FF),
-                                    Color(0xFF0E5AE8),
-                                    Color(0xFF002E9A),
-                                  ],
-                                  stops: [0.0, 0.32, 0.68, 1.0],
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primaryColor
-                                        .withValues(alpha: 0.24),
-                                    blurRadius: 4,
+                  return SizedBox(
+                    width: cardWidth,
+                    height: currentCardBottom + cardHeadroom,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // عصا عمودية واحدة متصلة من قبضة الروبوت مباشرة إلى
+                        // اللافتة فوق الدائرة.
+                        if (currentPoleHeight > 1.0)
+                          Positioned(
+                            left: handX - poleWidth * 0.5,
+                            bottom: poleBottom,
+                            child: Opacity(
+                              opacity: cardOpacity,
+                              child: Container(
+                                width: poleWidth,
+                                height: currentPoleHeight,
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                      BorderRadius.circular(poleWidth),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF1D74FF),
+                                      Color(0xFF8BE0FF),
+                                      Color(0xFF0E5AE8),
+                                      Color(0xFF002E9A),
+                                    ],
+                                    stops: [0.0, 0.32, 0.68, 1.0],
                                   ),
-                                ],
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primaryColor
+                                          .withValues(alpha: 0.24),
+                                      blurRadius: 4,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
 
-                      // Small 3D finger grip rendered over the pole inside the fist
-                      // so the robot visibly wraps its fingers around the single rod.
-                      if (gripOpacity > 0.02)
-                        Positioned(
-                          left: handX - (robotDiameter * 0.024),
-                          bottom: fistY - (robotDiameter * 0.024),
-                          child: Opacity(
-                            opacity: gripOpacity,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(3, (i) {
-                                return Container(
-                                  width: robotDiameter * 0.048,
-                                  height: robotDiameter * 0.013,
-                                  margin: EdgeInsets.only(
-                                    bottom: i < 2 ? robotDiameter * 0.003 : 0,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(
-                                        robotDiameter * 0.01),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF69C6FF),
-                                        Color(0xFF0E63FF),
-                                      ],
+                        // قبضة أصابع ثلاثية الأبعاد فوق العصا لتظهر يد الروبوت
+                        // وهي تمسك بالعصا فعلياً.
+                        if (gripOpacity > 0.02)
+                          Positioned(
+                            left: handX - (robotDiameter * 0.024),
+                            bottom: fistY - (robotDiameter * 0.024),
+                            child: Opacity(
+                              opacity: gripOpacity,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(3, (i) {
+                                  return Container(
+                                    width: robotDiameter * 0.048,
+                                    height: robotDiameter * 0.013,
+                                    margin: EdgeInsets.only(
+                                      bottom: i < 2 ? robotDiameter * 0.003 : 0,
                                     ),
-                                  ),
-                                );
-                              }),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                          robotDiameter * 0.01),
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF69C6FF),
+                                          Color(0xFF0E63FF),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+                            ),
+                          ),
+
+                        // بطاقة اللافتة المثبتة فوق الدائرة (يعاد استخدامها كـ child ثابت)
+                        Positioned(
+                          left: 0,
+                          bottom: currentCardBottom.clamp(
+                            0.0,
+                            robotDiameter * 2.4,
+                          ),
+                          child: Opacity(
+                            opacity: cardOpacity,
+                            child: Transform.scale(
+                              scale: 0.72 + (0.28 * cardScale),
+                              alignment: const Alignment(-0.35, 1.0),
+                              child: cardChild,
                             ),
                           ),
                         ),
-
-                      // Signboard card anchored above the circle (reused static child)
-                      Positioned(
-                        left: 0,
-                        bottom: currentCardBottom.clamp(0.0, 160.h),
-                        child: Opacity(
-                          opacity: cardOpacity,
-                          child: Transform.scale(
-                            scale: 0.72 + (0.28 * cardScale),
-                            alignment: const Alignment(-0.35, 1.0),
-                            child: cardChild,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -241,17 +255,21 @@ class _SignboardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final badgeSize = (width * 0.122).clamp(22.0, 28.0);
+    final fontSize = (width * 0.050).clamp(9.2, 11.4);
+    final closeSize = (width * 0.068).clamp(12.5, 15.5);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(16.0),
         child: Container(
           width: width,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(16.0),
             border: Border.all(
               color: const Color(0xFF63C4FF).withValues(alpha: 0.45),
               width: 1.2,
@@ -274,10 +292,10 @@ class _SignboardCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Mini glowing AI spark icon
+                // أيقونة شرارة الذكاء الاصطناعي المضيئة
                 Container(
-                  width: 24.r,
-                  height: 24.r,
+                  width: badgeSize,
+                  height: badgeSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(
@@ -294,12 +312,12 @@ class _SignboardCard extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.auto_awesome,
-                    size: 13.r,
+                    size: badgeSize * 0.54,
                     color: Colors.white,
                   ),
                 ),
-                8.w.horizontalSpace,
-                // Message text
+                const SizedBox(width: 8.0),
+                // نص الرسالة
                 Expanded(
                   child: Text(
                     message,
@@ -307,23 +325,23 @@ class _SignboardCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'ReadexPro',
-                      fontSize: 9.8.sp,
+                      fontSize: fontSize,
                       fontWeight: FontWeight.w600,
                       color: AppColors.mainColorFont,
                       height: 1.32,
                     ),
                   ),
                 ),
-                4.w.horizontalSpace,
-                // Quick dismiss button
+                const SizedBox(width: 4.0),
+                // زر الإغلاق السريع
                 GestureDetector(
                   onTap: onDismiss,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: EdgeInsets.all(2.r),
+                    padding: const EdgeInsets.all(3.0),
                     child: Icon(
                       Icons.close_rounded,
-                      size: 13.sp,
+                      size: closeSize,
                       color: AppColors.fontColor2,
                     ),
                   ),

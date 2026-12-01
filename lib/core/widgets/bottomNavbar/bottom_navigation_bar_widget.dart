@@ -144,7 +144,6 @@ class _BottomNavigationBarWidgetState
 
   late final MazajiRobotController _robotController;
   final LayerLink _robotLayerLink = LayerLink();
-  final ValueNotifier<double> _dockHeightNotifier = ValueNotifier<double>(0.0);
 
   @override
   void initState() {
@@ -171,7 +170,6 @@ class _BottomNavigationBarWidgetState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _dockHeightNotifier.dispose();
     _robotController.dispose();
     super.dispose();
   }
@@ -201,36 +199,25 @@ class _BottomNavigationBarWidgetState
       ),
       child: Scaffold(
         backgroundColor: AppColors.scaffoldColor,
-        body: DockClearanceScope(
-          dockHeightNotifier: _dockHeightNotifier,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Non-positioned full-screen page so cards flow cleanly behind
-              // the transparent glassy dock gradient without collapsing Stack.
-              MediaQuery.removePadding(
-                context: context,
-                removeBottom: true,
-                child: RepaintBoundary(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _robotController.handleScrollNotification,
-                    child: _pages[activeIndex],
-                  ),
-                ),
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // عرض الصفحة بكامل الشاشة كعنصر غير متموضع لتظهر البطاقات خلف
+            // التدرّج الزجاجي للشريط السفلي مع الحفاظ على هامش النظام السفلي.
+            RepaintBoundary(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _robotController.handleScrollNotification,
+                child: _pages[activeIndex],
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: FloatingSplitBottomBar(
-                  activeIndex: activeIndex,
-                  robotController: _robotController,
-                  robotLayerLink: _robotLayerLink,
-                  onDockHeightChanged: (height) {
-                    if (_dockHeightNotifier.value != height) {
-                      _dockHeightNotifier.value = height;
-                    }
-                  },
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: FloatingSplitBottomBar(
+                activeIndex: activeIndex,
+                robotController: _robotController,
+                robotLayerLink: _robotLayerLink,
                 items: [
                   FloatingNavTabItem(
                     icon: AppIcons.home,
@@ -272,8 +259,7 @@ class _BottomNavigationBarWidgetState
                 _openChatbot();
               },
             ),
-            ],
-          ),
+          ],
         ),
       ),
     );

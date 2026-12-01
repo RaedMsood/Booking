@@ -66,7 +66,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     var numberFilter = ref.watch(getFilterTypeProvider);
     var idsFeatures = ref.watch(getFeaturesProvider);
-    var state = ref.watch(getAllPropertyProvider(const Tuple2('most_booked', '')));
+    var state =
+        ref.watch(getAllPropertyProvider(const Tuple2('most_booked', '')));
 
     return Scaffold(
       body: RefreshIndicator(
@@ -96,11 +97,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                 widgetOfData: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    4.5.h.verticalSpace,
-                    OffersWidget(
-                      banners: state.data.banners,
-                    ),
-                    4.5.h.verticalSpace,
+                    if (state.data.banners.isNotEmpty) ...[
+                      4.5.h.verticalSpace,
+                      OffersWidget(
+                        banners: state.data.banners,
+                      ),
+                      4.5.h.verticalSpace,
+                    ],
                     DiscoverDestinationsWidget(
                       cities: state.data.cities,
                     ),

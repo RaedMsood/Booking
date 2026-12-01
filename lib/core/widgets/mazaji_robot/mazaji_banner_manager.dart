@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-/// Non-intrusive display manager for the Mazaji AI robot's signboard messages.
+/// مدير ذكي وغير مزعج لظهور رسائل لافتة روبوت مزاجي.
 ///
-/// Enforces:
-/// - Guaranteed initial welcome message 1.5s after opening wave completes (4.5s duration)
-/// - 20-25s randomized cooldown between appearances
-/// - Non-repeating shuffled rotation including time-aware (evening & weekend) tips
-/// - Session cap (4-5 messages max per session)
-/// - Immediate permanent session opt-out when dismissed with (x)
-/// - Immediate hide on vertical scroll + 3s scroll-quiet gate before showing
-/// - Automatic pause/hide when switching away from Home or pushing another route
+/// يطبّق القواعد التالية:
+/// - إظهار رسالة الترحيب الأولى بعد انتهاء التحية بـ 1.5 ثانية ولمدة 4.5 ثوانٍ
+/// - فترة هدوء عشوائية بين 20 و25 ثانية بعد كل رسالة
+/// - تدوير عشوائي بدون تكرار يشمل رسائل المساء وعطلة نهاية الأسبوع
+/// - حد أقصى للجلسة (4 إلى 5 رسائل تلقائية)
+/// - إيقاف دائم في الجلسة عند الضغط على زر الإغلاق (×)
+/// - إخفاء فوري عند التمرير العمودي مع انتظار 3 ثوانٍ من الهدوء قبل الظهور
+/// - إيقاف وإخفاء تلقائي عند مغادرة تبويب الرئيسية أو فتح شاشة أخرى
 class MazajiBannerManager {
   static const String firstWelcomeMessage =
       'إيش مزاجك اليوم؟ هدوء، مسبح، ولا إطلالة؟';
@@ -74,7 +74,7 @@ class MazajiBannerManager {
         _random = random ?? math.Random(),
         maxMessagesPerSession =
             maxMessagesPerSession ?? (4 + (random ?? math.Random()).nextInt(2)) {
-    // Safety fallback in case controller is used without a mounted wave button.
+    // مؤقت احتياطي في حال استُخدم المتحكم بدون زر تلويح مثبّت.
     _armWaveSafetyFallback(const Duration(seconds: 3));
   }
 
@@ -96,7 +96,7 @@ class MazajiBannerManager {
     });
   }
 
-  /// Called when the opening or periodic wave finishes so the arm is free.
+  /// يُستدعى عند انتهاء حركة التلويح حتى تصبح اليد جاهزة للافتة.
   void onWaveCompleted() {
     if (_isDisposed) return;
     _waveSafetyTimer?.cancel();
@@ -113,7 +113,7 @@ class MazajiBannerManager {
     }
   }
 
-  /// Hides any active signboard immediately before the robot starts waving.
+  /// يخفي أي لافتة نشطة فوراً قبل بدء حركة التلويح.
   void onWaveStarting() {
     if (_isDisposed) return;
     _isWaveActive = true;
@@ -126,7 +126,7 @@ class MazajiBannerManager {
     }
   }
 
-  /// Must be called on deliberate vertical scroll activity in the Home page.
+  /// يُستدعى عند التمرير العمودي الفعلي في الصفحة الرئيسية.
   void onUserScrolled() {
     if (_isDisposed) return;
     _isScrolling = true;
@@ -141,8 +141,8 @@ class MazajiBannerManager {
       onChanged();
       _scheduleCooldown();
     } else if (_scheduleTimer != null) {
-      // Cancel pending auto-show during scroll; it will reschedule 3s after
-      // scroll stops or after remaining cooldown.
+      // إلغاء الإظهار المجدول أثناء التمرير؛ وسيُعاد ضبطه بعد 3 ثوانٍ من التوقف
+      // أو بعد انتهاء المدة المتبقية من الهدوء.
       _scheduleTimer?.cancel();
       _scheduleTimer = null;
     }
@@ -160,7 +160,7 @@ class MazajiBannerManager {
     }
   }
 
-  /// Pauses/resumes automatic scheduling based on tab, route, and app state.
+  /// يوقف أو يستأنف الجدولة التلقائية حسب التبويب والشاشة وحالة التطبيق.
   void setLifecycleActive(bool active) {
     if (_isDisposed || _isPaused == !active) return;
     _isPaused = !active;
@@ -172,13 +172,13 @@ class MazajiBannerManager {
       if (_isVisible) {
         _isVisible = false;
         onChanged();
-        // Ensure a fresh cooldown window upon returning if a message was cut short.
+        // ضمان فترة هدوء جديدة عند العودة إذا انقطعت رسالة قبل أوانها.
         _cooldownTargetTime = _now().add(_nextCooldownDuration());
       }
       return;
     }
 
-    // Resumed back onto active Home screen.
+    // استئناف الجدولة بعد العودة إلى تبويب الرئيسية النشط.
     if (!_canScheduleAuto || !_hasCompletedInitialWave) return;
     if (!_hasShownWelcome) {
       _scheduleInitialWelcome();
@@ -187,7 +187,7 @@ class MazajiBannerManager {
     }
   }
 
-  /// Permanently stops automatic signboard messages for the rest of the session.
+  /// يوقف رسائل اللافتة التلقائية نهائياً لبقية الجلسة.
   void dismissPermanently() {
     if (_isDisposed) return;
     _permanentlyDismissed = true;
@@ -198,8 +198,7 @@ class MazajiBannerManager {
     }
   }
 
-  /// Hides the active signboard when tapped to open chat, preserving session
-  /// eligibility for remaining messages on return.
+  /// يخفي اللافتة عند الضغط عليها لفتح المحادثة مع إبقاء بقية رسائل الجلسة متاحة عند العودة.
   void hideOnBannerTap() {
     if (_isDisposed) return;
     _hideTimer?.cancel();
@@ -259,7 +258,7 @@ class MazajiBannerManager {
     _scheduleTimer = null;
     if (!_canScheduleAuto || _isVisible || _isWaveActive) return;
 
-    // Enforce the 3-second quiet window after any vertical scroll.
+    // تطبيق نافذة هدوء لمدة 3 ثوانٍ بعد أي تمرير عمودي.
     final lastScroll = _lastScrollTime;
     if (_isScrolling || lastScroll != null) {
       final elapsed =
@@ -316,7 +315,7 @@ class MazajiBannerManager {
     ];
     pool.shuffle(_random);
 
-    // Guarantee the first message of the new cycle never repeats the previous one.
+    // ضمان عدم تكرار نفس آخر رسالة عند بدء دورة تدوير جديدة.
     if (pool.length > 1 && pool.first == _lastShownMessage) {
       final swapIdx = 1 + _random.nextInt(pool.length - 1);
       final tmp = pool[0];

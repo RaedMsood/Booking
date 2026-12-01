@@ -7,7 +7,7 @@ import '../../theme/app_colors.dart';
 import 'mazaji_robot_controller.dart';
 import 'mazaji_robot_painter.dart';
 
-/// Animated, interactive circular dock button hosting the living Mazaji AI robot.
+/// زر دائري تفاعلي ومتحرك في الشريط السفلي يحتضن روبوت مزاجي الحي.
 class MazajiRobotButton extends StatefulWidget {
   final MazajiRobotController controller;
   final VoidCallback onTap;
@@ -122,7 +122,7 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
 
     widget.controller.addListener(_onControllerChanged);
 
-    // Initial wave slightly after mount so user sees the greeting live.
+    // تلويحة ترحيبية خفيفة بعد التثبيت ليشاهد المستخدم التحية مباشرة.
     _lastHandledWaveNonce = widget.controller.waveNonce;
     _syncAmbientFloat();
     Future.delayed(const Duration(milliseconds: 350), () {
@@ -264,9 +264,10 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
   @override
   Widget build(BuildContext context) {
     final size = widget.diameter ?? 58.r;
+    final badgeSize = (size * 0.235).clamp(13.0, 18.0);
 
-    // Static outer orb container + lightweight GPU aura pulse + isolated
-    // CustomPaint (zero setState rebuilds, zero idle canvas repaints).
+    // حاوية خارجية ثابتة + نبض هالة بالـ GPU + رسام CustomPaint معزول
+    // (بدون استدعاء setState أو إعادة رسم اللوحة أثناء السكون).
     final orbBody = Container(
       width: size,
       height: size,
@@ -300,8 +301,8 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          // Soft inner aura pulsing via GPU FadeTransition without
-          // triggering CustomPaint redraws when the robot is otherwise still.
+          // هالة داخلية ناعمة تنبض عبر FadeTransition على الـ GPU
+          // دون إعادة رسم CustomPaint عندما يكون الروبوت ساكناً.
           FadeTransition(
             opacity: _auraOpacityAnimation,
             child: Container(
@@ -326,8 +327,8 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Fixed studio ground shadow so the robot visibly hovers
-                  // above it without forcing CustomPaint redraws.
+                  // ظل أرضي ثابت أسفل الدائرة ليظهر ارتفاع الروبوت وهبوطه بوضوح
+                  // دون الحاجة لإعادة رسم اللوحة.
                   Positioned(
                     bottom: size * 0.012,
                     child: Container(
@@ -344,8 +345,8 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
                       ),
                     ),
                   ),
-                  // GPU-composited vertical float translation around a cached
-                  // RepaintBoundary(CustomPaint): zero canvas redraws while hovering.
+                  // إزاحة عمودية للطفو على الـ GPU حول طبقة RepaintBoundary المرسومة
+                  // مسبقاً: صفر إعادة رسم للروبوت أثناء حركة الطفو.
                   AnimatedBuilder(
                     animation: Listenable.merge([
                       widget.controller.floatSineNotifier,
@@ -399,27 +400,26 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
               ),
             ),
           ),
-          // Separate white circular rim overlay so it never insets the
-          // CustomPaint canvas bounds.
+          // إطار أبيض منفصل فوق الدائرة كي لا يضغط حدود مساحة الرسم.
           IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: Colors.white,
-                  width: 2.4,
+                  width: (size * 0.037).clamp(2.0, 2.8),
                 ),
               ),
               child: SizedBox(width: size, height: size),
             ),
           ),
-          // Tiny AI spark indicator badge on top corner
+          // شارة نجمة الذكاء الاصطناعي الصغيرة في الزاوية العلوية متناسبة مع القطر
           Positioned(
-            top: -1.r,
-            left: -1.r,
+            top: -size * 0.015,
+            left: -size * 0.015,
             child: Container(
-              width: 15.r,
-              height: 15.r,
+              width: badgeSize,
+              height: badgeSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -437,7 +437,7 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
               ),
               child: Icon(
                 Icons.auto_awesome,
-                size: 8.5.r,
+                size: badgeSize * 0.57,
                 color: Colors.white,
               ),
             ),
