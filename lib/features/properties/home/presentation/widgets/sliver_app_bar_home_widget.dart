@@ -50,7 +50,7 @@ class SliverAppBarHomeWidget extends SliverPersistentHeaderDelegate {
                   height: 19.h,
                   onPressed: () {
                     navigateTo(context, const ChatbotPage());
-               //     navigateTo(context, const SearchAndFilterPage());
+                   // navigateTo(context, const SearchAndFilterPage());
 
                   },
                 ),

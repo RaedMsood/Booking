@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../features/chatbot/presentation/pages/chatbot_page.dart';
 import '../../../features/my_bookings/presentation/pages/my_bookings_page.dart';
 import '../../../features/map/presentation/page/map_page.dart';
 import '../../../features/profile/presentation/page/profile_page.dart';
@@ -9,8 +9,11 @@ import '../../../features/properties/home/presentation/pages/home_page.dart';
 import '../../../generated/l10n.dart';
 import '../../constants/app_icons.dart';
 import '../../helpers/exit_from_the_app.dart';
+import '../../helpers/navigateTo.dart';
 import '../../theme/app_colors.dart';
-import 'design_for_bottom_navigation_bar_widget.dart';
+import '../mazaji_robot/floating_split_bottom_bar.dart';
+import '../mazaji_robot/mazaji_robot_controller.dart';
+import '../mazaji_robot/mazaji_robot_signboard.dart';
 
 var activeIndexProvider = StateProvider<int>((ref) => 0);
 
@@ -22,7 +25,8 @@ class BottomNavigationBarWidget extends ConsumerStatefulWidget {
 }
 
 class _BottomNavigationBarWidgetState
-    extends ConsumerState<BottomNavigationBarWidget> {
+    extends ConsumerState<BottomNavigationBarWidget>
+    with WidgetsBindingObserver {
   final List<Widget> _pages = [
     const ExitFromAppWidget(child: HomePage()),
     const ExitFromAppWidget(child: MapPage()),
@@ -138,15 +142,47 @@ class _BottomNavigationBarWidgetState
   //   });
   // }
 
+  late final MazajiRobotController _robotController;
+  final LayerLink _robotLayerLink = LayerLink();
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _robotController = MazajiRobotController();
+    _robotController.setHomeTabActive(ref.read(activeIndexProvider) == 0);
     // عرض رسالة التقييم بعد الدخول إلى الشاشة الرئيسية (بعد صفحة البداية)
-   // _showRateHotelDialog();
+    // _showRateHotelDialog();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    _robotController.setRouteCurrent(isCurrent);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _robotController.setAppForeground(state == AppLifecycleState.resumed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _robotController.dispose();
+    super.dispose();
+  }
+
+  void _openChatbot() {
+    navigateTo(context, const ChatbotPage());
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(activeIndexProvider, (_, nextIndex) {
+      _robotController.setHomeTabActive(nextIndex == 0);
+    });
     var activeIndex = ref.watch(activeIndexProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -162,71 +198,74 @@ class _BottomNavigationBarWidgetState
         systemNavigationBarContrastEnforced: true,
       ),
       child: Scaffold(
-        body: _pages[activeIndex],
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.greySwatch.shade100,
-                  blurRadius: 10,
-                  offset: const Offset(0, -1),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+        backgroundColor: AppColors.scaffoldColor,
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Column(
               children: [
-                _buildNavItem(
-                  AppIcons.home,
-                  AppIcons.homeActive,
-                  S.of(context).home,
-                  0,
-                  activeIndex,
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: RepaintBoundary(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification:
+                            _robotController.handleScrollNotification,
+                        child: _pages[activeIndex],
+                      ),
+                    ),
+                  ),
                 ),
-                _buildNavItem(
-                  AppIcons.map,
-                  AppIcons.mapActive,
-                  S.of(context).map,
-                  1,
-                  activeIndex,
-                ),
-                _buildNavItem(
-                  AppIcons.myReservations,
-                  AppIcons.myReservationsActive,
-                  S.of(context).myReservations,
-                  2,
-                  activeIndex,
-                ),
-                _buildNavItem(
-                  AppIcons.profile,
-                  AppIcons.profileActive,
-                  S.of(context).profile,
-                  3,
-                  activeIndex,
+                FloatingSplitBottomBar(
+                  activeIndex: activeIndex,
+                  robotController: _robotController,
+                  robotLayerLink: _robotLayerLink,
+                  items: [
+                    FloatingNavTabItem(
+                      icon: AppIcons.home,
+                      activeIcon: AppIcons.homeActive,
+                      label: S.of(context).home,
+                    ),
+                    FloatingNavTabItem(
+                      icon: AppIcons.map,
+                      activeIcon: AppIcons.mapActive,
+                      label: S.of(context).map,
+                    ),
+                    FloatingNavTabItem(
+                      icon: AppIcons.myReservations,
+                      activeIcon: AppIcons.myReservationsActive,
+                      label: S.of(context).myReservations,
+                    ),
+                    FloatingNavTabItem(
+                      icon: AppIcons.profile,
+                      activeIcon: AppIcons.profileActive,
+                      label: S.of(context).profile,
+                    ),
+                  ],
+                  onTabSelected: (index) {
+                    if (mounted) {
+                      _robotController.setHomeTabActive(index == 0);
+                      ref.read(activeIndexProvider.notifier).state = index;
+                    }
+                  },
+                  onRobotTap: _openChatbot,
                 ),
               ],
             ),
-          ),
+            MazajiRobotSignboardFollower(
+              robotLayerLink: _robotLayerLink,
+              controller: _robotController,
+              robotDiameter:
+                  FloatingSplitBottomBar.resolveRobotDiameter(context),
+              onSignboardTap: () {
+                _robotController.hideSignboardOnTap();
+                _openChatbot();
+              },
+            ),
+          ],
         ),
       ),
-    );
-  }
-
-  Widget _buildNavItem(String icon, String activeIcon, String label, int index,
-      int activeIndex) {
-    return DesignForBottomNavigationBarWidget(
-      icon: icon,
-      activeIcon: activeIcon,
-      label: label,
-      active: activeIndex == index,
-      onTap: () {
-        if (mounted) {
-          ref.read(activeIndexProvider.notifier).state = index;
-        }
-      },
     );
   }
 }
