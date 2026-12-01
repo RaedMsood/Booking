@@ -242,7 +242,6 @@ class _BottomNavigationBarWidgetState
                 ],
                 onTabSelected: (index) {
                   if (mounted) {
-                    _robotController.setHomeTabActive(index == 0);
                     ref.read(activeIndexProvider.notifier).state = index;
                   }
                 },

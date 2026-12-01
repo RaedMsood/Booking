@@ -146,56 +146,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                       TileWidget(
                         icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),    TileWidget(
-                        icon: AppIcons.messageQuestion,
-                        title: S.of(context).privacyPolicyTitle,
-                        context: context,
-                        onTap: () {
-                          navigateTo(context, const PolicyPage());
-                        },
-                      ),
-                      TileWidget(
-                        icon: AppIcons.messageQuestion,
                         title: S.of(context).termsTitle,
                         context: context,
                         onTap: () {

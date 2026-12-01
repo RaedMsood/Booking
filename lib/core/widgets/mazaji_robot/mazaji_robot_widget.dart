@@ -52,6 +52,9 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
   int _lastHandledWaveNonce = 0;
   bool _floatGoingForward = true;
 
+  double get _currentFloatSine =>
+      math.sin(_floatController.value * math.pi - math.pi / 2);
+
   @override
   void initState() {
     super.initState();
@@ -64,8 +67,7 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
       value: 0.5,
     )
       ..addListener(() {
-        widget.controller.floatSineNotifier.value =
-            math.sin(_floatController.value * math.pi - math.pi / 2);
+        widget.controller.floatSineNotifier.value = _currentFloatSine;
       })
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
@@ -169,8 +171,7 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
     if (widget.controller.isSignboardVisible &&
         _signController.status != AnimationStatus.forward &&
         _signController.status != AnimationStatus.completed) {
-      widget.controller.floatSineNotifier.value =
-          math.sin(_floatController.value * math.pi - math.pi / 2);
+      widget.controller.floatSineNotifier.value = _currentFloatSine;
       _signController.forward();
     } else if (!widget.controller.isSignboardVisible &&
         _signController.status != AnimationStatus.reverse &&
@@ -368,7 +369,6 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
                               mood: widget.controller.mood,
                               eyeOffset: _eyeTiltNotifier.eyeOffset,
                               headTilt: _eyeTiltNotifier.headTilt,
-                              floatValue: 0.0,
                               waveRaise:
                                   _computeWaveRaise(_waveController.value),
                               waveAngle:
@@ -376,7 +376,6 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
                               signProgress: widget
                                   .controller.signProgressNotifier.value,
                               blinkFactor: _blinkController.value,
-                              glowPulse: 0.65,
                               drawGroundShadow: false,
                             ),
                           );
@@ -417,29 +416,10 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
           Positioned(
             top: -size * 0.015,
             left: -size * 0.015,
-            child: Container(
-              width: badgeSize,
-              height: badgeSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF39B8FF), AppColors.primaryColor],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                border: Border.all(color: Colors.white, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryColor.withValues(alpha: 0.35),
-                    blurRadius: 6,
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.auto_awesome,
-                size: badgeSize * 0.57,
-                color: Colors.white,
-              ),
+            child: MazajiSparkBadge(
+              size: badgeSize,
+              borderWidth: 1.5,
+              shadowAlpha: 0.35,
             ),
           ),
         ],
@@ -470,5 +450,49 @@ class _MazajiRobotButtonState extends State<MazajiRobotButton>
       );
     }
     return orb;
+  }
+}
+
+/// شارة شرارة الذكاء الاصطناعي الدائرية الموحدة لزر الروبوت وبطاقة اللافتة.
+class MazajiSparkBadge extends StatelessWidget {
+  final double size;
+  final double borderWidth;
+  final double shadowAlpha;
+
+  const MazajiSparkBadge({
+    super.key,
+    required this.size,
+    this.borderWidth = 0.0,
+    this.shadowAlpha = 0.30,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF39B8FF), AppColors.primaryColor],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: borderWidth > 0
+            ? Border.all(color: Colors.white, width: borderWidth)
+            : null,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryColor.withValues(alpha: shadowAlpha),
+            blurRadius: 6,
+          ),
+        ],
+      ),
+      child: Icon(
+        Icons.auto_awesome,
+        size: size * 0.56,
+        color: Colors.white,
+      ),
+    );
   }
 }

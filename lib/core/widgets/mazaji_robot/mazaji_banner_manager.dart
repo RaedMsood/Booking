@@ -113,15 +113,21 @@ class MazajiBannerManager {
     }
   }
 
+  /// يخفي اللافتة النشطة إن وُجدت ويعيد `true` إذا تغيّرت حالة الظهور.
+  bool _hideActiveBanner() {
+    _hideTimer?.cancel();
+    if (!_isVisible) return false;
+    _isVisible = false;
+    onChanged();
+    return true;
+  }
+
   /// يخفي أي لافتة نشطة فوراً قبل بدء حركة التلويح.
   void onWaveStarting() {
     if (_isDisposed) return;
     _isWaveActive = true;
     _armWaveSafetyFallback(const Duration(milliseconds: 2500));
-    if (_isVisible) {
-      _hideTimer?.cancel();
-      _isVisible = false;
-      onChanged();
+    if (_hideActiveBanner()) {
       _scheduleCooldown();
     }
   }
@@ -135,10 +141,7 @@ class MazajiBannerManager {
     _scrollQuietTimer?.cancel();
     _scrollQuietTimer = Timer(scrollQuietGate, _onScrollQuietElapsed);
 
-    if (_isVisible) {
-      _hideTimer?.cancel();
-      _isVisible = false;
-      onChanged();
+    if (_hideActiveBanner()) {
       _scheduleCooldown();
     } else if (_scheduleTimer != null) {
       // إلغاء الإظهار المجدول أثناء التمرير؛ وسيُعاد ضبطه بعد 3 ثوانٍ من التوقف
@@ -168,10 +171,7 @@ class MazajiBannerManager {
     if (_isPaused) {
       _scheduleTimer?.cancel();
       _scheduleTimer = null;
-      _hideTimer?.cancel();
-      if (_isVisible) {
-        _isVisible = false;
-        onChanged();
+      if (_hideActiveBanner()) {
         // ضمان فترة هدوء جديدة عند العودة إذا انقطعت رسالة قبل أوانها.
         _cooldownTargetTime = _now().add(_nextCooldownDuration());
       }
@@ -192,20 +192,13 @@ class MazajiBannerManager {
     if (_isDisposed) return;
     _permanentlyDismissed = true;
     _cancelSchedulingTimers();
-    if (_isVisible) {
-      _isVisible = false;
-      onChanged();
-    }
+    _hideActiveBanner();
   }
 
   /// يخفي اللافتة عند الضغط عليها لفتح المحادثة مع إبقاء بقية رسائل الجلسة متاحة عند العودة.
   void hideOnBannerTap() {
     if (_isDisposed) return;
-    _hideTimer?.cancel();
-    if (_isVisible) {
-      _isVisible = false;
-      onChanged();
-    }
+    _hideActiveBanner();
     _cooldownTargetTime = _now().add(_nextCooldownDuration());
   }
 
@@ -291,10 +284,7 @@ class MazajiBannerManager {
 
   void _onDisplayExpired() {
     if (_isDisposed) return;
-    if (_isVisible) {
-      _isVisible = false;
-      onChanged();
-    }
+    _hideActiveBanner();
     _scheduleCooldown();
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/app_colors.dart';
 import 'mazaji_robot_controller.dart';
 import 'mazaji_robot_painter.dart';
+import 'mazaji_robot_widget.dart';
 
 /// بطاقة لافتة عائمة وعصا معدنية مستقيمة متصلة يمسكها روبوت مزاجي
 /// بيده اليمنى مباشرة دون انقصاص عند حافة الدائرة.
@@ -293,28 +294,9 @@ class _SignboardCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // أيقونة شرارة الذكاء الاصطناعي المضيئة
-                Container(
-                  width: badgeSize,
-                  height: badgeSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF39B8FF), AppColors.primaryColor],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryColor.withValues(alpha: 0.25),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.auto_awesome,
-                    size: badgeSize * 0.54,
-                    color: Colors.white,
-                  ),
+                MazajiSparkBadge(
+                  size: badgeSize,
+                  shadowAlpha: 0.25,
                 ),
                 const SizedBox(width: 8.0),
                 // نص الرسالة

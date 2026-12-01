@@ -250,11 +250,7 @@ class MazajiRobotController extends ChangeNotifier {
     if (_isDisposed) return;
     _cancelIdleTimers();
     _bannerManager.onWaveStarting();
-    _mood = MazajiRobotMood.greeting;
-    _targetLookOffset = Offset.zero;
-    _targetTilt = 0.0;
-    _waveNonce++;
-    _safeNotify();
+    _executeWave(MazajiRobotMood.greeting);
     _scheduleIdleChain();
   }
 

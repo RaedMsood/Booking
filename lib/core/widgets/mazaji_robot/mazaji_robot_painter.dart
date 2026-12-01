@@ -38,12 +38,12 @@ class MazajiRobotPainter extends CustomPainter {
     required this.mood,
     required this.eyeOffset,
     required this.headTilt,
-    required this.floatValue,
+    this.floatValue = 0.0,
     required this.waveRaise,
     required this.waveAngle,
     required this.signProgress,
     required this.blinkFactor,
-    required this.glowPulse,
+    this.glowPulse = 0.65,
     this.drawGroundShadow = true,
   });
 
@@ -1010,6 +1010,27 @@ class MazajiRobotPainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _drawBothEyes(
+    Canvas canvas,
+    Offset left,
+    Offset right,
+    void Function(Offset center) drawEye,
+  ) {
+    drawEye(left);
+    drawEye(right);
+  }
+
+  void _drawNeonPath(
+    Canvas canvas,
+    Path path, {
+    double glowWidth = 0.0,
+    double coreWidth = 0.0,
+  }) {
+    final isStroke = coreWidth > 0.0;
+    canvas.drawPath(path, _glowPaint(glowWidth, stroke: isStroke));
+    canvas.drawPath(path, _corePaint(coreWidth, stroke: isStroke));
+  }
+
   void _drawFacialFeatures(Canvas canvas, double s) {
     final eyeY = -s * 0.062;
     final eyeSpacing = s * 0.086;
@@ -1019,8 +1040,12 @@ class MazajiRobotPainter extends CustomPainter {
     final openScale = (1.0 - blinkFactor).clamp(0.08, 1.0);
 
     if (openScale < 0.22) {
-      _drawGlowingLineEye(canvas, leftCenter, s * 0.068, s);
-      _drawGlowingLineEye(canvas, rightCenter, s * 0.068, s);
+      _drawBothEyes(
+        canvas,
+        leftCenter,
+        rightCenter,
+        (c) => _drawGlowingLineEye(canvas, c, s * 0.068, s),
+      );
       _drawSmile(canvas, s, scale: 0.85);
       return;
     }
@@ -1028,14 +1053,22 @@ class MazajiRobotPainter extends CustomPainter {
     switch (mood) {
       case MazajiRobotMood.greeting:
       case MazajiRobotMood.idleHappy:
-        _drawHappyArcEye(canvas, leftCenter, s, openScale);
-        _drawHappyArcEye(canvas, rightCenter, s, openScale);
+        _drawBothEyes(
+          canvas,
+          leftCenter,
+          rightCenter,
+          (c) => _drawHappyArcEye(canvas, c, s, openScale),
+        );
         _drawOpenDSmile(canvas, s);
         break;
 
       case MazajiRobotMood.tracking:
-        _drawTrackingPillEye(canvas, leftCenter, s, openScale, 1.0);
-        _drawTrackingPillEye(canvas, rightCenter, s, openScale, 1.0);
+        _drawBothEyes(
+          canvas,
+          leftCenter,
+          rightCenter,
+          (c) => _drawTrackingPillEye(canvas, c, s, openScale, 1.0),
+        );
         _drawSmile(canvas, s);
         break;
 
@@ -1046,20 +1079,28 @@ class MazajiRobotPainter extends CustomPainter {
         break;
 
       case MazajiRobotMood.excited:
-        _drawSparkleEye(canvas, leftCenter, s * 0.048 * openScale, s);
-        _drawSparkleEye(canvas, rightCenter, s * 0.048 * openScale, s);
+        _drawBothEyes(
+          canvas,
+          leftCenter,
+          rightCenter,
+          (c) => _drawSparkleEye(canvas, c, s * 0.048 * openScale),
+        );
         _drawOpenDSmile(canvas, s);
         break;
 
       case MazajiRobotMood.sleepy:
-        _drawSleepyEye(canvas, leftCenter, s);
-        _drawSleepyEye(canvas, rightCenter, s);
+        _drawBothEyes(
+          canvas,
+          leftCenter,
+          rightCenter,
+          (c) => _drawSleepyEye(canvas, c, s),
+        );
         _drawTinySleepyMouth(canvas, s);
         break;
     }
   }
 
-  Paint _glowPaint(double s, double strokeWidth, {bool stroke = true}) {
+  Paint _glowPaint(double strokeWidth, {bool stroke = true}) {
     return Paint()
       ..style = stroke ? PaintingStyle.stroke : PaintingStyle.fill
       ..strokeWidth = strokeWidth * 1.85
@@ -1087,8 +1128,7 @@ class MazajiRobotPainter extends CustomPainter {
         center.dx + w * 0.5,
         center.dy + h * 0.35,
       );
-    canvas.drawPath(path, _glowPaint(s, s * 0.028));
-    canvas.drawPath(path, _corePaint(s * 0.02));
+    _drawNeonPath(canvas, path, glowWidth: s * 0.028, coreWidth: s * 0.02);
   }
 
   void _drawTrackingPillEye(
@@ -1104,7 +1144,7 @@ class MazajiRobotPainter extends CustomPainter {
       Rect.fromCenter(center: center, width: w, height: h),
       Radius.circular(w * 0.5),
     );
-    canvas.drawRRect(rrect, _glowPaint(s, 0, stroke: false));
+    canvas.drawRRect(rrect, _glowPaint(0, stroke: false));
     canvas.drawRRect(rrect, _corePaint(0, stroke: false));
 
     canvas.drawCircle(
@@ -1118,11 +1158,11 @@ class MazajiRobotPainter extends CustomPainter {
       Canvas canvas, Offset center, double width, double s) {
     final p1 = Offset(center.dx - width * 0.5, center.dy);
     final p2 = Offset(center.dx + width * 0.5, center.dy);
-    canvas.drawLine(p1, p2, _glowPaint(s, s * 0.022));
+    canvas.drawLine(p1, p2, _glowPaint(s * 0.022));
     canvas.drawLine(p1, p2, _corePaint(s * 0.016));
   }
 
-  void _drawSparkleEye(Canvas canvas, Offset c, double r, double s) {
+  void _drawSparkleEye(Canvas canvas, Offset c, double r) {
     final path = Path()
       ..moveTo(c.dx, c.dy - r)
       ..quadraticBezierTo(c.dx + r * 0.18, c.dy - r * 0.18, c.dx + r, c.dy)
@@ -1130,8 +1170,7 @@ class MazajiRobotPainter extends CustomPainter {
       ..quadraticBezierTo(c.dx - r * 0.18, c.dy + r * 0.18, c.dx - r, c.dy)
       ..quadraticBezierTo(c.dx - r * 0.18, c.dy - r * 0.18, c.dx, c.dy - r)
       ..close();
-    canvas.drawPath(path, _glowPaint(s, 0, stroke: false));
-    canvas.drawPath(path, _corePaint(0, stroke: false));
+    _drawNeonPath(canvas, path);
   }
 
   void _drawSleepyEye(Canvas canvas, Offset center, double s) {
@@ -1145,8 +1184,7 @@ class MazajiRobotPainter extends CustomPainter {
         center.dx + w * 0.5,
         center.dy - h * 0.2,
       );
-    canvas.drawPath(path, _glowPaint(s, s * 0.022));
-    canvas.drawPath(path, _corePaint(s * 0.016));
+    _drawNeonPath(canvas, path, glowWidth: s * 0.022, coreWidth: s * 0.016);
   }
 
   void _drawOpenDSmile(Canvas canvas, double s) {
@@ -1168,8 +1206,7 @@ class MazajiRobotPainter extends CustomPainter {
         mouthCenter.dy - h * 0.25,
       )
       ..close();
-    canvas.drawPath(path, _glowPaint(s, 0, stroke: false));
-    canvas.drawPath(path, _corePaint(0, stroke: false));
+    _drawNeonPath(canvas, path);
   }
 
   void _drawSmile(Canvas canvas, double s, {double scale = 1.0}) {
@@ -1178,13 +1215,12 @@ class MazajiRobotPainter extends CustomPainter {
     final path = Path()
       ..moveTo(-w * 0.5, y)
       ..quadraticBezierTo(0, y + s * 0.035 * scale, w * 0.5, y);
-    canvas.drawPath(path, _glowPaint(s, s * 0.022));
-    canvas.drawPath(path, _corePaint(s * 0.015));
+    _drawNeonPath(canvas, path, glowWidth: s * 0.022, coreWidth: s * 0.015);
   }
 
   void _drawCuriousMouth(Canvas canvas, double s) {
     final center = Offset(s * 0.01, s * 0.02);
-    canvas.drawCircle(center, s * 0.022, _glowPaint(s, s * 0.016));
+    canvas.drawCircle(center, s * 0.022, _glowPaint(s * 0.016));
     canvas.drawCircle(center, s * 0.022, _corePaint(s * 0.012));
   }
 
