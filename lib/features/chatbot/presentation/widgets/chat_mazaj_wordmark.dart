@@ -14,8 +14,8 @@ class ChatMazajWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontSize = isCompact ? 17.sp : 26.sp;
-    final sparkleSize = isCompact ? 17.r : 24.r;
+    final fontSize = isCompact ? 20.sp : 26.sp;
+    final sparkleSize = isCompact ? 20.r : 24.r;
     final logoWidth = fontSize * 2.55;
     final logoHeight = fontSize * 1.72;
 

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/auto_size_text_widget.dart';
-import '../../../../core/widgets/mazaji_robot/mazaji_robot_widget.dart';
 import '../../data/model/chat_message_model.dart';
 import 'chat_hotel_card_widget.dart';
 import 'chat_mazaji_avatar.dart';
@@ -61,7 +59,7 @@ class _ChatUserBubble extends StatelessWidget {
           Flexible(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+                maxWidth: MediaQuery.sizeOf(context).width * 0.76,
               ),
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 11.h),
@@ -70,25 +68,29 @@ class _ChatUserBubble extends StatelessWidget {
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                     colors: [
-                      Color(0xFF1D74FF),
-                      AppColors.primaryColor,
+                      Color(0xFFEAF2FF),
+                      Color(0xFFE1ECFF),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(20.r).copyWith(
-                    bottomLeft: Radius.circular(6.r),
+                    bottomLeft: Radius.circular(10.r),
+                  ),
+                  border: Border.all(
+                    color: const Color(0xFFD0E1FF),
+                    width: 1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryColor.withValues(alpha: 0.22),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                      color: AppColors.primaryColor.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
                 child: AutoSizeTextWidget(
                   text: text,
-                  fontSize: 13.sp,
-                  colorText: Colors.white,
+                  fontSize: 12.8.sp,
+                  colorText: const Color(0xFF112247),
                   fontWeight: FontWeight.w500,
                   maxLines: 50,
                 ),
@@ -115,19 +117,6 @@ class _ChatAssistantBubble extends StatefulWidget {
 }
 
 class _ChatAssistantBubbleState extends State<_ChatAssistantBubble> {
-  bool _copied = false;
-
-  Future<void> _copyReply() async {
-    await Clipboard.setData(ClipboardData(text: widget.message.text));
-    if (!mounted) return;
-    setState(() => _copied = true);
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        setState(() => _copied = false);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final msg = widget.message;
@@ -147,7 +136,12 @@ class _ChatAssistantBubbleState extends State<_ChatAssistantBubble> {
                 Container(
                   width: double.infinity,
                   margin: EdgeInsets.only(top: 12.h),
-                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 12.h),
+                  padding: EdgeInsets.fromLTRB(
+                    16.w,
+                    msg.hasError ? 16.h : 26.h,
+                    16.w,
+                    16.h,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22.r),
                     gradient: LinearGradient(
@@ -190,67 +184,39 @@ class _ChatAssistantBubbleState extends State<_ChatAssistantBubble> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ترويسة داخلية للبطاقة مع ترك مسافة آمنة للأفاتار المطلع
-                      Padding(
-                        padding: EdgeInsets.only(right: 34.w),
-                        child: Row(
-                          children: [
-                            if (!msg.hasError) ...[
-                              MazajiSparkBadge(
-                                size: 20.r,
-                                borderWidth: 1.0,
-                                shadowAlpha: 0.2,
-                              ),
-                              SizedBox(width: 6.w),
-                            ],
-                            Expanded(
-                              child: AutoSizeTextWidget(
-                                text: msg.hasError
-                                    ? 'تعذر إكمال الطلب'
-                                    : 'إجابة مزاج',
-                                fontSize: 11.2.sp,
-                                fontWeight: FontWeight.w700,
-                                colorText: msg.hasError
-                                    ? AppColors.dangerColor
-                                    : AppColors.primaryColor,
-                              ),
-                            ),
-                          ],
+                      if (msg.hasError) ...[
+                        Padding(
+                          padding: EdgeInsets.only(right: 34.w),
+                          child: AutoSizeTextWidget(
+                            text: 'تعذر إكمال الطلب',
+                            fontSize: 11.2.sp,
+                            fontWeight: FontWeight.w700,
+                            colorText: AppColors.dangerColor,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 10.h),
+                        SizedBox(height: 10.h),
+                      ],
 
                       // النص المنسق بدون رموز Markdown الخام
                       ChatRichText(
                         text: msg.text,
                         isError: msg.hasError,
                       ),
-                      SizedBox(height: 10.h),
 
-                      // شريط الإجراءات الفعلي أسفل البطاقة (نسخ أو إعادة المحاولة)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (msg.hasError && widget.onRetry != null)
+                      if (msg.hasError && widget.onRetry != null) ...[
+                        SizedBox(height: 10.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
                             _CardActionChip(
                               icon: Icons.refresh_rounded,
                               label: 'إعادة المحاولة',
                               accent: AppColors.dangerColor,
                               onTap: widget.onRetry!,
                             ),
-                          if (!msg.hasError)
-                            _CardActionChip(
-                              icon: _copied
-                                  ? Icons.check_rounded
-                                  : Icons.copy_rounded,
-                              label: _copied ? 'تم النسخ' : 'نسخ',
-                              accent: _copied
-                                  ? const Color(0xFF16A34A)
-                                  : const Color(0xFF475569),
-                              onTap: _copyReply,
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

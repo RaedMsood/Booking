@@ -64,6 +64,7 @@ class ChatRichText extends StatelessWidget {
                 SizedBox(width: 7.w),
                 Expanded(
                   child: _buildInlineRichText(
+                    context,
                     content,
                     baseWeight: FontWeight.w700,
                     baseColor: const Color(0xFF17223B),
@@ -97,7 +98,7 @@ class ChatRichText extends StatelessWidget {
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
-                  child: _buildBulletContent(content),
+                  child: _buildBulletContent(context, content),
                 ),
               ],
             ),
@@ -110,6 +111,7 @@ class ChatRichText extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(vertical: 2.h),
           child: _buildInlineRichText(
+            context,
             trimmed,
             baseWeight: FontWeight.w400,
             baseColor: isError ? AppColors.dangerColor : const Color(0xFF28334A),
@@ -126,13 +128,14 @@ class ChatRichText extends StatelessWidget {
     );
   }
 
-  Widget _buildBulletContent(String content) {
+  Widget _buildBulletContent(BuildContext context, String content) {
     final colonIdx = content.indexOf(':');
     if (colonIdx > 0 && colonIdx < 28 && !content.contains('**')) {
       final label = content.substring(0, colonIdx + 1);
       final rest = content.substring(colonIdx + 1);
       final isPriceLine = label.contains('السعر') || label.contains('الأسعار');
-      return SelectableText.rich(
+      return _buildNonSelectableRichText(
+        context,
         TextSpan(
           style: TextStyle(
             fontFamily: 'ReadexPro',
@@ -163,6 +166,7 @@ class ChatRichText extends StatelessWidget {
     }
 
     return _buildInlineRichText(
+      context,
       content,
       baseWeight: FontWeight.w400,
       baseColor: const Color(0xFF33415C),
@@ -171,6 +175,7 @@ class ChatRichText extends StatelessWidget {
   }
 
   Widget _buildInlineRichText(
+    BuildContext context,
     String input, {
     required FontWeight baseWeight,
     required Color baseColor,
@@ -201,7 +206,8 @@ class ChatRichText extends StatelessWidget {
       spans.add(TextSpan(text: input.substring(lastEnd)));
     }
 
-    return SelectableText.rich(
+    return _buildNonSelectableRichText(
+      context,
       TextSpan(
         style: TextStyle(
           fontFamily: 'ReadexPro',
@@ -212,6 +218,14 @@ class ChatRichText extends StatelessWidget {
         ),
         children: spans,
       ),
+    );
+  }
+
+  Widget _buildNonSelectableRichText(BuildContext context, TextSpan span) {
+    return RichText(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      text: span,
     );
   }
 }
