@@ -8,6 +8,8 @@ class AppImages {
   static const String logo = '${_imagesPath}mazaji_light.png';
   static const String logoInAppDate = '${_imagesPath}mazaj.png';
 
+  static const String mazajiRobotTravel = '${_imagesPath}mazaji_robot_travel.png';
+
   ///////////// On Boarding ////////////////////////
   static const String onBoarding1 = '${_imagesPath}on_boarding1.png';
   static const String onBoarding2 = '${_imagesPath}on_boarding2.png';
